@@ -1,6 +1,6 @@
 ---
-title: "Replace with your question"
-author: "Your Name"
+title: "How do competition-driven changes in plant height modulate seed dispersal distances?"
+author: "Lauren Glevanik"
 date: today
 format:
   html:
@@ -11,37 +11,14 @@ bibliography: references.bib
 ---
 
 <!--
-HOW TO USE THIS TEMPLATE
-
-1. Fill in the box below before you analyze anything.
-2. Work through the sections in order. Each section starts with a comment
-   saying what goes there and how many points it is worth. Delete each
-   comment when you have done what it asks.
-3. Restart R and Render often.
-
-YOUR DATA ARE ALREADY IN THE data/ FOLDER. You do not need to download
-anything for a menu question.
-
-  Menu question            File(s) in data/
-  Hurricane lizards        lizards.csv
-  Darwin's finches         finch_beaks_1975.csv and finch_beaks_2012.csv
-  Birds and city lights    bird_collisions.csv and mp_light.csv
-  Fiddler crabs            pie_crab.csv
-  Sugar maples             hbr_maples.csv
-  Lake ice                 ntl_icecover.csv and ntl_airtemp.csv
-
 data/README.md explains every column and its units. references.bib already
 has the papers and datasets for all six questions; cite them with [@key].
-Bringing your own data? Put the file in data/ and describe it in
-data/README.md.
 
 Two parts are graded on the project as a whole:
 Report (4 points): renders after Restart R, refers to figures and the table
 with @fig- and @tbl-, cites at least two sources, and has renv.lock.
 GitHub (4 points): a repository with a README, a .gitignore, and at least
 one pushed commit; put the link in the box below.
-
-The template contains no analysis code: every function and figure is yours.
 -->
 
 ```{r}
@@ -49,29 +26,30 @@ The template contains no analysis code: every function and figure is yours.
 #| message: false
 library(tidyverse)
 library(tictoc)
+library(statmod)
 ```
 
 ::: {.callout-note}
 ## My question
 
-Route (menu, reproduce, or my own; for the menu, which question):
+Route: I will be answering my own question, which is a piece of my second dissertation chapter on how species-specific differences in seed dispersal impact plant community dynamics. 
 
-Question, in one sentence:
+Question: How do competition-driven changes in plant height modulate seed dispersal distances?
 
-Prediction, written before any analysis, with a number if you can:
+Prediction: I will be using a combination of field-collected trait data and mechanistic dispersal modeling @soons2004, @katul2005, @sullivan2018 to determine if significant changes in plant traits (primarily height) carry through to modulate seed dispersal distances as well. This experiment measured how plant functional traits for 8 annual forb and grass species changed along a gradient of competitor densities. Background competitor densities ranged from no neigbors to double the typical density of plants in this grassland @levine2009. Increased competitor densities could stimulate more competition for light, resulting in an etiolated growth response that increases the height of the plant and therefore height of seed release, potentially contributing to farther dispersal distances. However, resource limitation under compeition could also reduce vegetative & reproductive investment overall, decreasing plant height, seed output, or both. I expect to see a mix of strategies depending on the species's overall life history strategy or competitive ranking in the community, where stronger competitors may have less extreme shifts in their traits while weaker competitors may have drastically different growth forms from higher sensitivity to competitive stress. I think plants with stronger responses would also see consequences for seed dispersal, where shorter plants would have decreased dispersal distances and taller plants increased distances. 
 
-GitHub repository link:
+GitHub repository link: https://github.com/lglevanik/eeb-c234-final
 :::
 
 # Question
 
-<!--
-QUESTION (4 points), in one or two paragraphs:
-- Why would a biologist want to know the answer?
-- Where do the data come from? Cite the paper and the data, for example
-  [@donihue2018; @donihue2019data].
-- What is one row, and what are the units of the variables you use?
--->
+  A central theme in plant ecology is that performance differs along gradients. While much is known about how abiotic factors such as climate and soil affect plant performance, relatively little is known about how competitor density may alter plant functional trait expression. Trait changes induced through competition have the potential to modulate key ecological processes such as dispersal; for example, shifts in plant height or seed investment may reshape a wind dispersed plant’s dispersal kernel, with consequences for local and metacommunity dynamics. Dispersal creates the baseline spatial distribution of individuals which, in turn, determines the local biotic and abiotic conditions that seeds encounter, ultimately affecting germination, recruitment, competition, and survival. Understanding how the competitive environment modulates seed dispersal is important for estimating the frequency of long distance dispersal events, assessing metacommunity dynamics and patch connectivity, and informing how performance affects migration rates between suitable patches or influences the rate of range expansion. This work may also be useful for conservationists identifying species that may be dispersal limited under novel competitive and climatic conditions. 
+  
+  The dispersal distances measured here are also similar in scale to the serpentine soil heterogeneity documented at this site, where plant performance varies substantially between soil types (@hayashi2025, @kandlikar2022). Species that differ in dispersal capacity are likely to encounter changes in soil and biotic neighborhoods at different rates, with consequences for growth, survival, and overall fecundity. Exploring the feedbacks between plant performance, dispersal potential, and soil heterogeneity is a promising direction for future work to uncover how these factors jointly shape community assembly.
+  
+  The data for this analysis comes from my own field experiment at UC Santa Barbara's Sedgwick Reserve in coastal Santa Barbara County, CA. I am using 3 data files in my analysis. The first is the plant performance data from the field experiment, documenting the plants we collected to sample functional traits (vegetative height, inflorescence height, and canopy size in cm and fecundity as a count), where one row represents one individual plant. The second data file is wind speeds (m/s) and gust speeds (m/s) from the Sedgwick Reserve weather station, which I will use to parameterize the mechanistic dispersal model; one row represents weather conditions snapshotted within a 10-second interval. Finally, I have a data file containing aggregated trait information for each species based on a pilot experiment I conducted in Spring 2023 @glevanik2026 where plants were grown in mixed species communities at the average community density. One row in that dataset represents aggregated trait data for a single species (m for height, g for seed mass, and m/s for seed terminal velocity.)
+  
+  I'll be fitting a linear model to the inflorescence heights of each species across the competitor density gradient field experiment to estimate a high density height & a low density height, then use those values to parameterize the WALD Analytical Long-distance Dispersal (WALD) model keeping all other trait and environmental parameters fixed. Ultimately, **the goal is to calculate a median dispersal distance for each species under both high density and low density competition conditions, and ask if the median dispersal distance changes significantly between those conditions.**
 
 # Data
 
@@ -83,8 +61,10 @@ table with the tidyverse.
 
 ```{r}
 #| label: data
-# Example for the hurricane lizards; use your own file name(s):
-# lizards <- read_csv("data/lizards.csv")
+
+field_data <- read_csv("data/s25_field_data.csv")
+wind_data <- read_csv("data/sedgwick_wind_data.csv")
+wald_data <- read_csv("data/WALD_data.csv")
 
 ```
 
@@ -110,11 +90,11 @@ MEASUREMENT (6 points):
 2. Check it on a tiny tibble you can work out by hand.
 3. Nest your data by group (at least two groups) and map_vec() measure()
    over the groups. These are your observed numbers.
-4. In one or two sentences below, say why you chose this number and how it
-   answers your question.
+4. In one or two sentences below, say why you chose this number and how it answers your question.
 -->
 
-Why this number:
+  The single "measurement" I'm using is median dispersal distance. We used median dispersal distance as a species-level summary of dispersal. Both field-observed and WALD-predicted dispersal kernels approximated inverse Gaussian distributions @glevanik2026, which are highly right-skewed as most seeds disperse short distances and relatively few travel far from the source. Because the mean is sensitive to these rare long-distance dispersal events, median dispersal distance provides a more representative measurement of the typical distance traveled by a seed. The median dispersal distance accounts for many of the biological and environmental elements (plant traits and wind speeds) that influence dispersal and summarizes it in a single, comparable value among species & conditions. 
+
 
 ```{r}
 #| label: measure

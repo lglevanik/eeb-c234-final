@@ -1,96 +1,54 @@
-# Menu data
+# Data descriptions
 
-Keep the file(s) you use and delete the rest. If you bring your own data,
-describe them here the same way: source, license, what one row is, column
-meanings, units, and how missing values are coded. `NA` marks a missing value
-in every file below. All of these data are CC0 (public domain).
+## s25_field_data.csv (Spring 2025 field season plant performance data)
+419 rows; one row is one plant.
+- sampling_date: date data was recorded
+- species: 4-letter code for 8 focal species; represents first two letters of genus & species, respectively
+- genus: genus name for shorthand labelling
+- fullname: full scientific name of the species
+- density: number of individual stems within a 15cm radius from the center of the plot (excluding focal individuals)
+- block: 1-25 for 25 replicate blocks of 5 sown densities
+- plot: unique plot ID tag
+- sample: used to distinguish if multiple plants of the same species came from the same plot; e.g. if plot 816 has ACWR sample 1 & ACWR sample 2
+- tag_in_bag: identifier code included when collecting plants to identify individuals when trait sampling
+- max_height: maximum vegetative height of the focal plant (cm)
+- infl_height_1: maximum inflorescence height of the focal individual (cm)
+- infl_height_2: median inflorescence height of the focal individual (cm)
+- infl_height_3: minimum inflorescence height of the focal individual (cm)
+- num_infl: total number of inflorescences on the focal individual (count)
+- seeds_per_infl: number of seeds per inflorescence (averaged from 1-5 seed heads depending on species) (count)
+- fecundity: num_infl * seeds_per_infl for high fecundity species, direct counts of total fecundity for low fecundity species (count / calculation)
+- canopy_length: longest axis of a top-down view of the plant canopy (cm)
+- canopy_width: length of axis perpendicular to canopy_length (cm)
 
-## lizards.csv (hurricane lizards)
-164 rows; one row is one Anolis scriptus lizard.
-- ID: lizard number
-- Hurricane: Before or After (surveyed four days before Hurricane Irma, and
-  six weeks later after Irma and Maria)
-- Origin: island, Pine Cay or Water Cay
-- Sex: Male or Female
-- SVL: snout-vent (body) length, mm
-- Femur, Tibia, Metatarsal, LongestToe: hind-limb lengths, mm
-- Humerus, Radius, Metacarpal, LongestFinger: fore-limb lengths, mm
-- FingerCount, ToeCount: number of lamellae (scales) on the toepads
-- FingerArea1-3, ToeArea1-3, MeanFingerArea, MeanToeArea, SumFingers, SumToes:
-  toepad areas, mm^2
-- MaxFingerForce: clinging force, newtons
+Source: self-collected data
+BibTeX keys:
 
-Source: Donihue et al. (2018), data on Dryad (Donihue et al. 2019).
-BibTeX keys: donihue2018, donihue2019data.
+## sedgwick_wind_data.csv (wind gust & speed data from the Sedgwick Reserve weather station)
+7488 rows; each row represents a snapshot of wind conditions in 10-second intervals over the dates plants were sampled
+- time: timestamp of the date and time the data was recorded; in 10-second intervals 
+- avg_speed_ms: mean wind speed over the prior 10-second interval (m/s)
+- max_gust_speed_ms: maximum wind gust speed over the prior 10-second interval (m/s)
 
-## finch_beaks_1975.csv and finch_beaks_2012.csv (Darwin's finches)
-403 and 249 rows; one row is one bird measured on Daphne Major in that year.
-- band: leg-band number
-- species: fortis (medium ground finch) or scandens (cactus finch);
-  one 2012 bird is "unknown"
-- beak length and beak depth, mm. The 1975 file calls these
-  "Beak length, mm" and "Beak depth, mm"; the 2012 file calls them
-  blength and bdepth.
+Source: UC Nature Sedgwick Reserve Dendra sensor data: 
+        University of California Nature. (2026). Sedgwick Reserve, Dendra Science. 
+        Retrieved December 1, 2026, from https://dendra.science.
+BibTeX keys: dendradata
 
-Source: Grant and Grant (2014), data on Dryad (Grant and Grant 2013).
-BibTeX keys: grant2014, grant2013data, grant2006.
+## WALD_data.csv (plant trait data for parameterizing dispersal model)
+8 rows, each represents 1 species. Contains aggregated (mean) plant functional trait data.
+- full_name: full scientific name of the species
+- genus: genus name for shorthand labelling
+- code: 4-letter code for 8 focal species; represents first two letters of genus & species, respectively
+- height_mean_m: mean of maximum vegetative height (meters)
+- height_sd_m: standard deviation of maximum vegetative height (meters)
+- inflh_mean_m: mean of all recorded inflorescence heights (meters)
+- inflh_sd_m: standard deviation of all recorded inflorescence heights (meters)
+- mass_mean_g: mean seed mass for 100 indivdually weighed seeds (grams)
+- mass_med_g: median seed mass for 100 individually weighed seeds (grams)
+- mass_sd_g: standard deviation of 100 individually weighed seeds (grams)
+- tv_mean_ms: mean seed terminal velocity across 50 seeds (m/s)
+- tv_sd_ms: standard deviation of seed terminal velocity across 50 seeds (m/s)
 
-## bird_collisions.csv and mp_light.csv (birds and city lights)
-bird_collisions.csv: 69,695 rows; one row is one bird found after hitting a
-building in Chicago, 1978-2016.
-- genus, species, family: the bird's taxonomy
-- date: date found
-- locality: MP = McCormick Place; CHI = elsewhere in downtown Chicago
-- flight_call: Yes, No, or Rare; whether the species calls in flight at night
-- habitat, stratum: habitat and foraging layer of the species
-
-mp_light.csv: 3,067 rows; one row is one night at McCormick Place, 2000-2018.
-- date
-- light_score: how many of the building's window bays were lit (3 to 17;
-  higher means more light)
-
-Source: Winger et al. (2019), data on Dryad (Winger et al. 2019b), as cleaned
-for TidyTuesday on 2019-04-30. BibTeX keys: winger2019, winger2019data.
-
-## pie_crab.csv (fiddler crabs)
-392 rows; one row is one male Atlantic marsh fiddler crab (Minuca pugnax),
-collected in summer 2016 at 13 salt marshes from Florida to Massachusetts.
-- date: collection date
-- latitude: latitude of the marsh, degrees
-- site, name: marsh code and full name
-- size: carapace width, mm
-- air_temp, water_temp: mean annual air and water temperature at the marsh, C
-- air_temp_sd, water_temp_sd: their standard deviations, C
-
-Source: Johnson (2019), from the lterdatasampler R package; paper Johnson et
-al. (2019). BibTeX keys: johnson2019data, johnson2019, lterdatasampler.
-
-## hbr_maples.csv (sugar maples and calcium)
-359 rows; one row is one sugar maple seedling at the Hubbard Brook
-Experimental Forest, measured in August 2003 or June 2004.
-- year
-- watershed: W1 (calcium added in 1999) or Reference (untreated)
-- elevation: Low or Mid
-- transect: transect within the watershed; sample: seedling within transect
-- stem_length: seedling height, mm
-- leaf1area, leaf2area, corrected_leaf_area: leaf areas, cm^2
-- leaf_dry_mass, stem_dry_mass: dry masses, g
-
-Source: Juice and Fahey (2019), from the lterdatasampler R package; paper
-Juice et al. (2006). BibTeX keys: juice2019data, juice2006, lterdatasampler.
-
-## ntl_icecover.csv and ntl_airtemp.csv (lake ice)
-ntl_icecover.csv: 334 rows; one row is one lake in one winter, 1851-2019.
-- lakeid: Lake Mendota or Lake Monona
-- ice_on, ice_off: freeze and thaw dates
-- ice_duration: days of ice cover (3 winters are missing)
-- year: the year the winter started
-
-ntl_airtemp.csv: 55,151 rows; one row is one day in Madison, Wisconsin,
-1869-2019.
-- sampledate, year
-- ave_air_temp_adjusted: daily mean air temperature, C (adjusted for biases)
-
-Sources: Magnuson et al. (2021) and Anderson and Robertson (2020), from the
-lterdatasampler R package; paper Magnuson et al. (2000).
-BibTeX keys: magnuson2021data, anderson2020data, magnuson2000, lterdatasampler.
+Source: self-collected data
+BibTeX keys: 
