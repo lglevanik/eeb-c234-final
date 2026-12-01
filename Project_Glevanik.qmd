@@ -1,0 +1,199 @@
+---
+title: "Replace with your question"
+author: "Your Name"
+date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    code-fold: show
+bibliography: references.bib
+---
+
+<!--
+HOW TO USE THIS TEMPLATE
+
+1. Fill in the box below before you analyze anything.
+2. Work through the sections in order. Each section starts with a comment
+   saying what goes there and how many points it is worth. Delete each
+   comment when you have done what it asks.
+3. Restart R and Render often.
+
+YOUR DATA ARE ALREADY IN THE data/ FOLDER. You do not need to download
+anything for a menu question.
+
+  Menu question            File(s) in data/
+  Hurricane lizards        lizards.csv
+  Darwin's finches         finch_beaks_1975.csv and finch_beaks_2012.csv
+  Birds and city lights    bird_collisions.csv and mp_light.csv
+  Fiddler crabs            pie_crab.csv
+  Sugar maples             hbr_maples.csv
+  Lake ice                 ntl_icecover.csv and ntl_airtemp.csv
+
+data/README.md explains every column and its units. references.bib already
+has the papers and datasets for all six questions; cite them with [@key].
+Bringing your own data? Put the file in data/ and describe it in
+data/README.md.
+
+Two parts are graded on the project as a whole:
+Report (4 points): renders after Restart R, refers to figures and the table
+with @fig- and @tbl-, cites at least two sources, and has renv.lock.
+GitHub (4 points): a repository with a README, a .gitignore, and at least
+one pushed commit; put the link in the box below.
+
+The template contains no analysis code: every function and figure is yours.
+-->
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(tictoc)
+```
+
+::: {.callout-note}
+## My question
+
+Route (menu, reproduce, or my own; for the menu, which question):
+
+Question, in one sentence:
+
+Prediction, written before any analysis, with a number if you can:
+
+GitHub repository link:
+:::
+
+# Question
+
+<!--
+QUESTION (4 points), in one or two paragraphs:
+- Why would a biologist want to know the answer?
+- Where do the data come from? Cite the paper and the data, for example
+  [@donihue2018; @donihue2019data].
+- What is one row, and what are the units of the variables you use?
+-->
+
+# Data
+
+<!--
+DATA (4 points): read your file(s) from data/ with a relative path, check for
+missing values (say what you do with them and why), and build your analysis
+table with the tidyverse.
+-->
+
+```{r}
+#| label: data
+# Example for the hurricane lizards; use your own file name(s):
+# lizards <- read_csv("data/lizards.csv")
+
+```
+
+<!--
+FIGURES (4 points, shared with Figure 2 below): Figure 1 shows the data behind
+your question. Axis labels with units, a caption, and colors that work for
+color-blind readers. Refer to it in the text as @fig-data.
+-->
+
+```{r}
+#| label: fig-data
+#| fig-cap: "Replace with a caption that says what the figure shows."
+
+```
+
+# Measurement
+
+<!--
+MEASUREMENT (6 points):
+1. Write measure(): one dataset in, one number out (a statistic, such as a
+   difference in means or a slope). Put a comment above it saying what goes
+   in and what comes out.
+2. Check it on a tiny tibble you can work out by hand.
+3. Nest your data by group (at least two groups) and map_vec() measure()
+   over the groups. These are your observed numbers.
+4. In one or two sentences below, say why you chose this number and how it
+   answers your question.
+-->
+
+Why this number:
+
+```{r}
+#| label: measure
+
+```
+
+```{r}
+#| label: measure-check
+
+```
+
+```{r}
+#| label: observed
+
+```
+
+# Possible worlds
+
+<!--
+POSSIBLE WORLDS (10 points):
+1. Before any code, write two or three sentences below: how you build your
+   worlds and why. Are you asking "how much could my number move?"
+   (bootstrap, which gives an interval) or "could chance alone produce it?"
+   (shuffle, which gives a p-value)? What do you resample or shuffle, and
+   within which groups, so the worlds match how the data were collected?
+2. Write make_world(), plan the runs with expand_grid() (at least 100),
+   call set.seed() once before the batch, build the worlds with map(), and
+   measure them with map_vec().
+3. Put tic() before the simulation and toc() after it, and report the total
+   time.
+4. Show one world next to the real data before you trust them all.
+-->
+
+How I build my worlds, and why:
+
+```{r}
+#| label: worlds
+
+```
+
+```{r}
+#| label: one-world
+
+```
+
+<!--
+Figure 2: the simulated numbers with your observed number marked. Refer to it
+as @fig-worlds.
+-->
+
+```{r}
+#| label: fig-worlds
+#| fig-cap: "Replace with a caption that says what the figure shows."
+
+```
+
+# Answer
+
+<!--
+ANSWER (4 points):
+- The answer to your question, with numbers from your possible worlds
+  (summarize them in a table, @tbl-worlds).
+- Your interpretation: what does it mean, and how does it compare with your
+  prediction?
+- One limitation and one next step.
+At least 500 words for the whole report, and at least two figures.
+-->
+
+```{r}
+#| label: tbl-worlds
+#| tbl-cap: "Replace with a caption for your results table."
+
+```
+
+# Code authorship
+
+All code in this report is my own. I did not use AI for any part of this project. <!-- Name anyone who helped. -->
+
+# References
+
+::: {#refs}
+:::
