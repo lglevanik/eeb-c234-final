@@ -1,9 +1,9 @@
-full_name,genus,code,height_mean_m,height_sd_m,inflh_mean_m,inflh_sd_m,mass_mean_g,mass_med_g,mass_sd_g,tv_mean_ms,tv_sd_ms
-Plantago erecta,Plantago,PLER,0.145,0.0395,0.0954,0.0499,0.00225,0.00236,0.00053,4.552689,0.2324137
-Amsinckia menziesii,Amsinckia,AMME,0.353,0.129,0.245,0.137,0.00248,0.00216,0.00137,4.110091,0.7475805
-Clarkia purpurea,Clarkia,CLPU,0.209,0.149,0.143,0.100,0.00036,0.00036,0.00011,3.584151,0.2311498
-Festuca microstachys,Festuca,FEMI,0.277,0.0779,0.181,0.104,0.00184,0.00194,0.00043,4.173902,0.6556118
-Salvia columbariae,Salvia,SACO,0.138,0.116,0.147,0.0873,0.00119,0.00122,0.00022,4.430509,0.2208248
-Uropappus lindleyi,Uropappus,URLI,0.373,0.065,0.295,0.0971,0.00307,0.00311,0.00084,1.625924,0.3329639
-Lasthenia californica,Lasthenia,LACA,0.155,0.0478,0.116,0.0495,0.00015,0.00015,0.00008,1.518962,0.3354996
-Acmispon wranglianus,Acmispon,ACWR,0.123,0.04,0.0660,0.0496,0.00347,0.00345,0.0012,4.985071,0.5370538
+genus,code,inflh_mean_m,mass_mean_g,tv_mean_ms,tv_sd_ms
+Plantago,PLER,0.0954,0.00225,4.552689,0.2324137
+Amsinckia,AMME,0.245,0.00248,4.110091,0.7475805
+Clarkia,CLPU,0.143,0.00036,3.584151,0.2311498
+Festuca,FEMI,0.181,0.00184,4.173902,0.6556118
+Salvia,SACO,0.147,0.00119,4.430509,0.2208248
+Uropappus,URLI,0.295,0.00307,1.625924,0.3329639
+Lasthenia,LACA,0.116,0.00015,1.518962,0.3354996
+Acmispon,ACWR,0.0660,0.00347,4.985071,0.5370538
