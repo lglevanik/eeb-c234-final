@@ -20,24 +20,24 @@ library(tictoc)
 ::: callout-note
 ## My question
 
-**Route:** I will be answering a question that is a piece of my second dissertation chapter on how differences in plant performance has potential to influence seed dispersal distance.
+**Route:** I will be answering a question that is a piece of my second dissertation chapter on how differences in plant performance influence seed dispersal distance.
 
 **Question:** How do competition-driven changes in plant height modulate seed dispersal distances?
 
 I will be using a combination of field-collected trait data and mechanistic dispersal modeling to determine if significant changes in plant height also significantly impact seed dispersal distances.
 
-**Prediction:** This experiment measures how plant functional traits for 8 annual forb and grass species change along a gradient of competitor densities. Background competitor densities ranged from no neighbors to double the typical density of plants in this grassland [@levine2009]. Increased competitor densities could stimulate more competition for light, resulting in an etiolated growth response that increases the height of the plant and therefore height of seed release, potentially contributing to farther dispersal distances. However, resource limitation under competition could also reduce vegetative & reproductive investment overall, decreasing plant height, seed output, or both.
+**Prediction:** This experiment measures changes in functional traits for 8 annual plant species along a competitor density gradient. Background competitor densities ranged from no neighbors to double the typical density of plants in this grassland [@levine2009]. Increased competitor densities could stimulate more competition for light, resulting in an etiolated growth response that increases the height of the plant and therefore height of seed release, potentially contributing to farther dispersal distances. However, resource limitation under competition could also reduce vegetative & reproductive investment overall, decreasing plant height, seed output, or both.
 
-I expect to see a mix of strategies depending on the species's overall life history strategy or competitive ranking in the community, where stronger competitors may have less extreme shifts in their traits while weaker competitors may have drastically different growth forms from higher sensitivity to competitive stress. I think plants with significant height responses would also see significant consequences for seed dispersal, such that shorter plants would have decreased dispersal distances and taller plants increased distances.
+I expect to see a mix of strategies since these species have differences in their resource acquision strategies and competitive standings in the community, where stronger competitors may show less extreme shifts in their traits (and therefore have unchanged dispersal kernels) while weaker competitors may have drastically different growth forms from higher sensitivity to competitive stress, resulting in changed dispersal patterns. I think plants that respond to competitors with significant height responses would also see significant consequences for seed dispersal, where shorter plants would have decreased dispersal distances and taller plants increased distances.
 
 GitHub repository link: <https://github.com/lglevanik/eeb-c234-final>
 :::
 
 # Question
 
-A central theme in plant ecology is that performance differs along gradients. While much is known about how abiotic factors affect plant performance, relatively little is known about how competitor density alters plant functional trait expression. Trait changes induced by competition could modulate dispersal; for example, a shift in plant height may reshape a wind-dispersed plant's dispersal kernel [@soons2004; @katul2005], with consequences for local and metacommunity dynamics [@sullivan2018]. Dispersal sets the baseline spatial distribution of individuals, which determines the conditions seeds encounter, ultimately affecting recruitment, competition, and survival. The dispersal distances modeled here are similar in scale to the serpentine soil heterogeneity documented at this site [@hayashi2025; @kandlikar2022] -- so exploring feedbacks between plant performance, dispersal potential, and soil heterogeneity to see how these factors jointly shape community assembly are the next steps in my second and third dissertation chapters.
+A central theme in plant ecology is that performance differs along gradients. While much is known about how abiotic factors affect plant performance, relatively little is known about how competitor density alters plant functional trait expression. Trait changes induced by competition could modulate dispersal; for example, a shift in plant height may reshape a wind-dispersed plant's dispersal kernel [@soons2004; @katul2005], with consequences for local and metacommunity dynamics [@sullivan2018]. This is important biologically because dispersal creates the baseline spatial distribution of individuals, which determines the conditions seeds encounter, ultimately affecting recruitment, competition, and survival. The dispersal distances modeled in this plant community are also similar in scale to the serpentine soil heterogeneity documented at this site [@kandlikar2022], and crossing these boundaries between serpentine and clay soils have big fitness consequences on these species [@hayashi2025]. Exploring the feedbacks between plant performance, dispersal potential, and soil heterogeneity to see how these factors jointly shape community assembly are the next steps in my second and third dissertation chapters. But first, I'll need to investigate how the biotic / competitive environment is affecting performance & dispersal.
 
-The data come from my own field experiment at UC Santa Barbara's Sedgwick Reserve. I use 3 data files: (1) plant performance data where 1 row represents 1 individual plant, (2) maximum gust speeds (m/s) from the Sedgwick Reserve weather station where one row represents a 10-second snapshot, and (3) species-level aggregated functional traits (e.g., mean seed terminal velocity in m/s or mean seed mass in g) from a pilot experiment [@glevanik2026].
+The data come from my own field experiment at UC Santa Barbara's Sedgwick Reserve from the Fall 2024 - Spring 2025 season. I use 3 data files: (1) plant performance data (specifically inflorescence height; cm) where 1 row represents 1 individual plant, (2) maximum gust speeds (m/s) from the Sedgwick Reserve weather station where one row represents a 10-second snapshot, and (3) species-level aggregated functional traits (e.g., mean seed terminal velocity in m/s or mean seed mass in g) from a pilot experiment [@glevanik2026].
 
 The single "measurement" I'm using to compare if dispersal kernels are different between high and low competitor density treatments is a measure called L1, or, the integrated absolute difference between the kernel curves. An L1 of 0 would mean the curves were identical, but as L1 increases, it represents a greater area of difference between the curves. I will generate pairs of dispersal kernels using either high density or low density performance values (from a linear model fit to field-measured inflorescence heights), permute the high/low density labels, and calculate the L1 statistic for that pair of curves. Then, I can compare the observed high & low density kernel L1 to the permuted null distribution to see if the difference in dispersal kernels is likely due to random chance based on the p value.
 
@@ -56,6 +56,7 @@ raw_field_data %>%
 # I'm dropping 1 plant with no inflorescence height data; with ~50 samples for each species, one plant dropped is negligible for estimating species-specific height responses to the treatment. While I'll use additional columns (like fecundity) in my formal chapter, I'm not bothering with that for the purpose of this exercise because it's not directly relevant to this analysis. 
 data <- raw_field_data %>%
   filter(!is.na(infl_height_1))
+# I think this is from one grass species that had no flowers/seeds when we trait sampled.
 
 # For the dispersal model, I'm using the maximum gust speed in the weather data as the wind speed for every species.
 wald_data <- wald_data %>%
@@ -67,7 +68,7 @@ wald_data <- wald_data %>%
 ```{r}
 #| label: fig-data
 #| fig-cap: "Relationship between competitor density and a performance metric, maximum inflorescence height (cm), for eight focal species. Points represent observed inflorescence height values. Lines represent linear regressions with 95% confidence intervals; solid lines indicate a significant slope (p<0.05)."
-#| fig-width: 9
+#| fig-width: 10
 #| fig-height: 5
 
 # Slope and p-value of height ~ density for each species
@@ -111,13 +112,13 @@ L1 ranges from 0 (identical kernels) to 2 (no overlap at all). The limit of L1 i
 ```{r}
 #| label: measure
 
-x <- seq(0.01, 2, by = 0.01)   # bin start (m), max distance (m), & bin width 0.01
+x <- seq(0.01, 2, by = 0.01)   # start value, max distance (m), & bin width
 
 # kernel()
-# This contains the formula for the mechanistic WALD Analytical Long-distance Dispersal Model (WALD for short)
-# INPUT: seed release height (aka inflorescence height; m), max gust speed (m/s), seed terminal velocity (m/s)
+# This contains the formula for the mechanistic WALD Analytical Long-distance Dispersal Model (aka 'WALD model')
+# INPUT: seed release height (which is maximum inflorescence height; m), max gust speed (m/s), seed terminal velocity (m/s)
 # OUTPUT: WALD kernel density at each distance in x
-# (kappa is a constant, set to 0.3 for open plant canopies, and 0.4382 is the canopy height from my pilot experiment)
+# (kappa is a constant, set to 0.3 for open plant canopies (c.f. Sullivan et al. 2018), and 0.4382 is the canopy height from my pilot experiment (Glevanik and Kraft 2026))
 kernel <- function(h, gust, tv) {
   lambda <- h^2 / (0.3 * 0.4382)
   mu <- h * gust / tv
@@ -128,35 +129,34 @@ kernel <- function(h, gust, tv) {
 # INPUT: one species' plant data
 # OUTPUT: my summary measurement number, the L1 (absolute integrated difference) between its predicted low- and high-density kernels
 measure <- function(d) {
-  # wind speed and seed terminal velocity
   p <- filter(wald_data, genus == d$genus[1])
-
+  
   # predicted inflorescence heights (m) at 0 and 177 neighbors (the density extremes)
   model <- lm(infl_height_1 ~ density, data = d)
   h <- predict(model, tibble(density = c(0, 177))) / 100 # convert height (cm) to m
-
+  
   # the two kernels, and the area between them
-  low <- kernel(h[1], p$max_gust, p$tv_mean_ms)
+  low <- kernel(h[1], p$max_gust, p$tv_mean_ms) # uses model-estimated heights
   high <- kernel(h[2], p$max_gust, p$tv_mean_ms)
-  sum(abs(low - high)) * 0.01   # WALD bin width
+  sum(abs(low - high)) * 0.01   # 0.01 is the WALD bin width from above
 }
 ```
 
 ```{r}
 #| label: measure-check
 
-# choose whichever the first species is for testing
+# choose a species for testing (needed for the function)
 g <- wald_data$genus[1]
 
 # parameterize two possible infl height responses, one with no change and one with an increase in height
 flat <- tibble(genus = g, density = c(0, 0, 177, 177), infl_height_1 = c(20, 20, 20, 20))
-rising <- tibble(genus = g, density = c(0, 0, 177, 177), infl_height_1 = c(20, 20, 40, 40))
+increasing <- tibble(genus = g, density = c(0, 0, 177, 177), infl_height_1 = c(20, 20, 40, 40))
 
 # no height change means that the kernels overlap, so the output is exactly 0
 measure(flat)
 
-# height change means that the kernels should differ, so I should get a value somewhere between 0 and 2. 
-measure(rising)
+# height change means that the kernels should differ, so I should get a value somewhere between 0 and 2, likely <1
+measure(increasing)
 ```
 
 ```{r}
@@ -171,7 +171,7 @@ observed$obs_l1 <- map_vec(observed$data, measure)
 
 How I build my worlds, and why:
 
-I am asking "could chance alone produce this shift in the dispersal kernel?", so I'm using a permutation test rather than bootstrap because I want a p-value to be able to tell if dispersal kernels are changing more than I'd expect under random chance. Under the null, competitor density would have no effect on height, so the density labels would be interchangeable. Because density treatments were applied at the plot level, I shuffle the density values among plots within each species to match how the treatment was assigned.
+I am asking "could chance alone produce this shift in the dispersal kernel?", so I'm using a permutation test rather than bootstrap because I want a p-value to be able to tell if dispersal kernels are changing more than I'd expect under random chance. Under the null, competitor density would have no effect on height, so the density labels would be interchangeable. Because density treatments were applied at the plot level, I shuffle the density values among plots.
 
 ```{r}
 #| label: worlds
@@ -203,12 +203,12 @@ The 8,000 simulated worlds took about `r round(timing$toc - timing$tic)` seconds
 
 ```{r}
 #| label: fig-one-world-height
-#| fig-cap: "One shuffled world next to the real data for Lasthenia californica. The left panel shows the observed relationship between competitor density and inflorescence height (cm), which is statistically significant (see [@fig-data]); in the right panel, density was shuffled among plots, which flattens the relationship."
+#| fig-cap: "One shuffled world next to the real data for Lasthenia californica. The left panel shows the observed relationship between competitor density and inflorescence height (cm), which is statistically significant (see [@fig-data]); in the right panel, density was shuffled among plots, which appears to flatten the relationship."
 #| fig-width: 8
 #| fig-height: 4
 
-# The real data for the fifth species alphabetically (Lasthenia -- my favorite <3), and the first shuffled world
-real_data <- observed$data[[5]]
+# The real data for Lasthenia (my favorite species <3), and the first shuffled world
+real_data <- observed$data[[5]] # LACA is the 5th alphabetically
 one_world <- worlds[[5]]
 compare_data <- bind_rows(real = real_data, shuffled = one_world, .id = "which")
 
@@ -228,7 +228,7 @@ ggplot(compare_data, aes(x = density, y = infl_height_1)) +
 
 ```{r}
 #| label: fig-one-world-kernels
-#| fig-cap: "WALD dispersal kernels for Lasthenia californica predicted from low (0 neighbors) and high (177 neighbors) competitor density. The left panel uses heights predicted from the real data; the right panel uses heights predicted from the shuffled world. Shuffling tends to shrink the gap between the low- and high-density kernels. The L1 measure is the absolute integrated difference between the low and high kernels."
+#| fig-cap: "WALD dispersal kernels for Lasthenia californica predicted from low (0 neighbors) and high (177 neighbors) competitor density. The left panel uses heights predicted from the real data; the right panel uses heights predicted from the shuffled world. For this species, shuffling tends to shrink the gap between the low- and high-density kernels. The L1 measure is the absolute integrated difference between the low and high kernels."
 #| fig-width: 8
 #| fig-height: 4
 
@@ -241,7 +241,7 @@ h_real <- predict(lm(infl_height_1 ~ density, data = real_data),
 h_shuffled <- predict(lm(infl_height_1 ~ density, data = one_world),
                   tibble(density = c(0, 177))) / 100
 
-# One table with all four kernels
+# One table with all four kernels (a little messy, but it is what it is)
 kernel_data <- bind_rows(
   tibble(which = "real", treatment = "low", distance = x,
     kernel_density = kernel(h_real[1], p$max_gust, p$tv_mean_ms)),
@@ -281,7 +281,7 @@ results <- plan %>%
   left_join(dplyr::select(observed, species, obs_l1), by = "species") %>%
   group_by(species) %>%
   summarize(obs_l1 = first(obs_l1),
-            p_value = (sum(null_l1 >= obs_l1) + 1) / (n() + 1), # p val calculation method from North et al. 2002
+            p_value = (sum(null_l1 >= obs_l1) + 1) / (n() + 1), # p val calculation method from North et al. 2002, discussed in collab with the OARC stats office 
             .groups = "drop") %>%  
   left_join(dplyr::select(height_lms, species, genus, slope, p_height), by = "species")
 
@@ -316,17 +316,17 @@ results %>%
 
 **Answer**
 
-Competitor density drives changes in maximum inflorescence height differently across species [@fig-data]. Two species showed statistically significant increases (*Amsinckia* and *Lasthenia*), two exhibited height decreases (*Clarkia* and *Salvia*), and four others had no significant response.
+Competitor density is associated with changes in maximum inflorescence height, though responses differ across species [@fig-data]. Two species showed statistically significant increases (*Amsinckia* and *Lasthenia*), two exhibited height decreases (*Clarkia* and *Salvia*), and four others had no significant response.
 
 Permuting the low (0 competitors) & high (177 competitors) density labels when creating a possible world tended to "flatten out" the height slope responses across species (see example *Lasthenia californica* in @fig-one-world-height), which also seemed to carry through to dampen differences between the WALD-modeled dispersal kernels [@fig-one-world-kernels].
 
-When compared against 1000 permutations [@fig-worlds], the observed area difference between the kernels was statistically significantly different for three species [@tbl-worlds]. My original prediction is partially supported -- I had suspected that species with significant differences in height would also show significant changes to their dispersal kernels; however, for *Amsinckia menziesii*, this pattern didn't hold. While it did have a significant height increase, the p-value for its observed L1 value was 0.057, marginally above the cutoff for statistical significance. But, for the other three species with height changes (*Lasthenia californica, Clarkia purpurea,* and *Salvia columbariae*), their dispersal kernels did, in fact, have a larger L1 (less overlap) than expected by random chance (p \< 0.05 for each).
+When compared against 1000 permutations per species [@fig-worlds], the observed area difference between the kernels was statistically significantly different for three species [@tbl-worlds]. My original prediction is partially supported -- I had suspected that species with significant differences in height would also show significant changes to their dispersal kernels; however, for *Amsinckia menziesii*, this pattern didn't hold. While it did show a significant height increase, the p-value for its observed L1 value was 0.057, marginally above the cutoff for statistical significance. But, for the other three species with height changes (*Lasthenia californica, Clarkia purpurea,* and *Salvia columbariae*), their dispersal kernels did, in fact, have a larger L1 (less overlap) than expected by random chance (p \< 0.05 for each).
 
-@fig-worlds shows that *Clarkia, Salvia,* and *Lasthenia* appear to have larger differences in kernels than expected - the only information left out of this approach to answering the question is any indication of the direction of that difference. Since L1 is the integrated **absolute** difference, it will always be positive. However, we can intuit that since *Clarkia* and *Salvia*'s significant height changes were **decreasing** under higher competitor density, that their dispersal kernels tended toward decreased distances.
+@fig-worlds shows that *Clarkia, Salvia,* and *Lasthenia* appear to have larger differences in kernels than expected - the only information left out of this approach to answering the question is any indication of the direction of that difference. Since L1 is the integrated **absolute** difference, it will always be positive. However, we can intuit that since *Clarkia* and *Salvia*'s significant height changes were **decreasing** under higher competitor density, that their dispersal kernels tended toward decreased distances (see @soons2004 and @katul2005 for more mechanisms behind seed release height & dispersal distance).
 
-One limitation of this analysis is that the only biological parameter in the WALD model that changes in response to competition is infloresence height (height of seed release). This keeps seed mass, terminal velocity, and wind as fixed values. I have the option of adjusting how I calculate the wind speed to match the phenology/timing of the plants, and I am planning to do that in my formal chapter. I would have loved to measure changes in seed mass from the plants in the field, but it wasn't feasible because plants experiencing high levels of competition have lowered seed outputs, so sometimes there weren't any seeds to measure at all!
+One limitation of this analysis is that the only biological parameter in the WALD model that changes in response to competition is inflorescence height (height of seed release). This keeps seed mass, terminal velocity, and wind as fixed values. I have the option of adjusting how I calculate the wind speed to match the phenology/timing of the plants, and I am planning to do that in my formal chapter. I also would have loved to measure changes in seed mass from the plants in the field, but it wasn't feasible because plants experiencing high levels of competition have lower seed outputs, so sometimes there weren't any seeds to measure at all!
 
-A second limitation for the version of the analysis I've presented here is that I'm using simple linear models. In my formal chapter, the assumptions aren't met for lms, and I've had to do more model comparison & selection to generate more accurate height predictions. I'm also comparing other plant performance metrics such as total seed output (fecundity). Total fecundity decreases under competition for 7 or the 8 species (excluding *Amsinckia*) which also dampens the resulting seed rain density as it shrinks the total number of dispersed seeds and offers fewer chances for rare long-distance dispersal events to occur.
+A second limitation for the version of the analysis I've presented here is that I'm using simple linear models for predicting height differences. In my formal chapter, the assumptions aren't met for lms, and I've had to do more model comparison & selection to generate more accurate height predictions. I'm also repeating this analysis to compare other plant performance metrics such as total seed output (fecundity). Total fecundity decreases under competition for 7 or the 8 species (excluding *Amsinckia*), which also dampens the resulting seed rain density as it shrinks the total number of dispersed seeds and offers fewer chances for rare long-distance dispersal events to occur.
 
 A next step I'd love to do is to propagate uncertainty in the height predictions into the kernels, and potentially expand that to the other plant traits like seed mass and terminal velocity. I'd also like to add more environmental variation into this process, maybe by accounting for how plant perform differently on serpentine vs. clay soils at the field site. Ultimately I'd love to do a bigger simulation on how abiotic (soil) and biotic (competitive) environments jointly affect plant performance and shift the dispersal kernel estimates!
 
